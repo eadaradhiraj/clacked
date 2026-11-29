@@ -1,0 +1,9 @@
+# Rust build artifacts
+/target
+
+# Editor / OS noise
+.DS_Store
+*.log
+
+# Note: pkg/ is intentionally tracked — the built WASM package is what
+# index.html serves at runtime (static deployment without a build step).

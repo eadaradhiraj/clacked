@@ -1,0 +1,16 @@
+{
+  "name": "clacked",
+  "type": "module",
+  "description": "CLACKED! - A Whacked!-inspired 3D arena party brawler in Rust & WebAssembly",
+  "version": "0.1.0",
+  "files": [
+    "clacked_bg.wasm",
+    "clacked.js",
+    "clacked.d.ts"
+  ],
+  "main": "clacked.js",
+  "types": "clacked.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

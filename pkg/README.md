@@ -1,0 +1,35 @@
+# CLACKED!
+
+A 3D prime-time arena party brawler inspired by the classic Xbox game **Whacked!**, built with **Rust**, **WebAssembly**, **WebGL2**, and **Web Audio API**.
+
+## Features
+- **4 Distinct Contestants**:
+  - **RIVET** (Wind-Up Tin Bot) — Balanced speed & knockback resistance
+  - **BIFF** (Hyper Plush Bunny) — High speed & jump height
+  - **GLOOP** (Bio-Sludge Tank) — Heavyweight knockback resistance
+  - **TOOTS** (Prime-Time Menace) — Bouncy all-rounder
+- **3 Game-Show Modes**:
+  - **Star Grab**: Collect 25 stars before the clock runs out — whack opponents to knock their stars loose!
+  - **Clack Fest**: Pure KO brawl — ring-out rivals or deplete their HP.
+  - **Hot Potato**: Pass the ticking Mega-Bomb before it detonates!
+- **3 Interactive Arenas**:
+  - **Studio Chaos**: Raised central prize dais, rotating sweeper arm, and corner bounce pads.
+  - **Lava Foundry**: Conveyor belts, outer bridge islands, central bumper, and erupting lava geysers.
+  - **Frostbite Rink**: Slippery ice physics, four pinball bumpers, and a rotating sweeper bar.
+- **7 Weapons + 3 Powerups**: Mega Mallet, Spring Glove, Rapid Stapler, Cherry Bomb, Homing Duck, Blast Horn, Zap Swatter + Turbo Juice, Star Shield, and Star Magnet.
+- **1 Player vs 3 AI Bots** (PvE) with **Gamepad API** support. 2-player local mode is disabled for now.
+
+## Build & Run
+
+```bash
+# Run simulation unit tests
+cargo test
+
+# Build the WebAssembly package
+wasm-pack build --target web
+
+# Serve locally (ES modules require an HTTP server)
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080` in a WebGL2-capable browser.

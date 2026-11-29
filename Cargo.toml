@@ -1,0 +1,49 @@
+[package]
+name = "clacked"
+version = "0.1.0"
+edition = "2021"
+description = "CLACKED! - A Whacked!-inspired 3D arena party brawler in Rust & WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+glam = "0.27.0"
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3.107"
+console_error_panic_hook = "0.1.7"
+
+[dependencies.web-sys]
+version = "0.3.107"
+features = [
+  "AudioContext",
+  "AudioDestinationNode",
+  "AudioNode",
+  "AudioParam",
+  "BiquadFilterNode",
+  "BiquadFilterType",
+  "Document",
+  "Element",
+  "GainNode",
+  "Gamepad",
+  "GamepadButton",
+  "HtmlCanvasElement",
+  "HtmlElement",
+  "KeyboardEvent",
+  "Navigator",
+  "OscillatorNode",
+  "OscillatorType",
+  "Performance",
+  "WebGl2RenderingContext",
+  "WebGlBuffer",
+  "WebGlProgram",
+  "WebGlShader",
+  "WebGlUniformLocation",
+  "WebGlVertexArrayObject",
+  "Window",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

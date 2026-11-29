@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLACKED! — Prime-Time WASM Arena Brawler</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- LIVE TV GAME SHOW HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="top-center-clock">
+      <div class="mode-pill" id="hud-mode-pill">STAR GRAB</div>
+      <div class="clock-box" id="hud-clock">90.0</div>
+      <div class="bomb-bar hidden" id="hud-bomb-bar">BOMB: <span id="hud-bomb-time">12.0</span>s</div>
+    </div>
+
+    <div class="top-right-controls">
+      <button class="icon-btn" id="btn-mute" title="Toggle Sound">SFX ON</button>
+      <button class="icon-btn" id="btn-pause" title="Pause (Esc)">PAUSE</button>
+    </div>
+
+    <div class="banner hidden" id="hud-banner">GET READY TO CLACK!</div>
+
+    <div class="controls-strip" id="controls-strip"></div>
+  </div>
+
+  <!-- MAIN MENU OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="tv-panel">
+      <div class="logo-wrap">
+        <div class="show-badge">LIVE ON WASM-TV • RUST + WEBGL2</div>
+        <h1 class="game-logo">CLACKED!</h1>
+        <p class="subtitle">Prime-Time 4-Player Arena Chaos • Inspired by <em>Whacked!</em></p>
+      </div>
+
+      <div class="setup-grid">
+        <div class="setup-col">
+          <h2>1. YOUR CONTESTANT — YOU vs 3 BOTS</h2>
+          <div class="char-grid" id="char-grid"></div>
+        </div>
+
+        <div class="setup-col">
+          <h2>2. GAME SHOW MODE</h2>
+          <div class="choice-list" id="mode-list">
+            <button class="choice-card active" data-mode="0">
+              <strong>STAR GRAB</strong>
+              <span>First to 25 Stars wins! Whack rivals to scatter their stars.</span>
+            </button>
+            <button class="choice-card" data-mode="1">
+              <strong>CLACK FEST</strong>
+              <span>Pure KO mayhem! Knock opponents off the stage or deplete HP.</span>
+            </button>
+            <button class="choice-card" data-mode="2">
+              <strong>HOT POTATO</strong>
+              <span>Don't hold the ticking Mega-Bomb when it hits 0!</span>
+            </button>
+          </div>
+
+          <h2 style="margin-top: 14px;">3. STUDIO STAGE</h2>
+          <div class="seg-row" id="arena-row">
+            <button class="seg-btn active" data-arena="0">STUDIO CHAOS</button>
+            <button class="seg-btn" data-arena="1">LAVA FOUNDRY</button>
+            <button class="seg-btn" data-arena="2">FROSTBITE RINK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <div class="key-legend">
+          <span><b>MOVE:</b> WASD / Arrows • <b>JUMP:</b> Space / K • <b>ATTACK:</b> F / J / Z • <b>DASH:</b> G / Shift / X • Gamepads supported • <b>PAUSE:</b> Esc</span>
+        </div>
+        <button id="btn-play" class="cta-btn">GO ON AIR!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>COMMERCIAL BREAK</h2>
+      <p>Game Paused</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="cta-btn">RESUME SHOW</button>
+        <button id="btn-restart" class="sec-btn">RESTART ROUND</button>
+        <button id="btn-quit" class="sec-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY PODIUM OVERLAY -->
+  <div id="victory-overlay" class="overlay hidden">
+    <div class="modal-card victory-card">
+      <div class="show-badge">THAT'S A WRAP!</div>
+      <h2 id="victory-title">RIVET WINS!</h2>
+      <div class="podium-list" id="podium-list"></div>
+      <div class="modal-actions">
+        <button id="btn-rematch" class="cta-btn">REMATCH!</button>
+        <button id="btn-menu" class="sec-btn">CHANGE STAGE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
