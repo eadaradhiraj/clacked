@@ -20,12 +20,12 @@
   - `CharacterId`: `Rivet` (balanced), `Biff` (agile), `Gloop` (heavyweight), `Toots` (bouncy striker).
   - `GameMode`: `StarGrab` (first to 25 stars; hits knock stars loose), `BattleRoyale` (`CLACK FEST`), `HotPotato` (pass ticking bomb).
   - `ArenaId`: `StudioChaos`, `LavaFoundry`, `FrostbiteRink`.
-  - `WeaponKind`: `Mallet`, `BoxingGlove`, `Stapler`, `CherryBomb`, `HomingDuck`, `ShockHorn`, `Flyswatter`.
+  - `WeaponKind`: `Mallet`, `BoxingGlove`, `Stapler`, `CherryBomb`, `HomingDuck`, `ShockHorn`, `Flyswatter`, `PowerRacket` (wide sweep that scatters extra stars).
   - `PowerupKind`: `SpeedBoost`, `Shield`, `StarMagnet`.
   - `PlayerInput`, `SoundEvent`, `Particle`, `ParticleKind`, `MatchPhase`.
 - **`src/arena.rs`**: `Arena` definitions with circular/rectangular platforms, `SurfaceKind` (`Normal`, `Ice`, `BouncePad`, `Conveyor`), `Bumper` pillars, pulsing `LavaGeyser` hazards, and rotating `SweeperArm` obstacles.
 - **`src/ai.rs`**: `compute_bot_input` driving AI bots to recover from stage edges, jump over sweepers, avoid telegraphing/erupting lava geysers, chase or flee the Hot Potato carrier, and pursue stars, weapon crates, and rivals.
-- **`src/game.rs`**: `GameState` simulation (`tick`, `update_player`, `perform_attack`, `melee_sweep`, `apply_hit`, `resolve_player_collisions`, `update_hazards`, `update_hot_potato`, `update_projectiles`, `update_items`, `resolve_time_up`, `check_sudden_death_leader`).
+- **`src/game.rs`**: `GameState` simulation (`tick`, `update_player`, `perform_attack`, `melee_sweep`, `apply_hit`, `resolve_player_collisions`, `update_hazards`, `update_hot_potato`, `update_projectiles`, `update_items`, `resolve_time_up`, `check_sudden_death_leader`) plus arena-specific stage-intro banners.
 
 ### 3D Rendering, Audio & WASM Bindings
 - **`src/renderer.rs`**: WebGL2 `Renderer` with GLSL ES 3.00 cel/hemisphere/rim-lit shader, procedural floor patterns (checkerboard, stripes, molten lava), procedural 3D meshes (`cube`, `cylinder`, `sphere`, `star`, `cone`, `ring`, `disc`) plus flat-shaded low-poly variants (`icosphere`, 6-sided cylinder, 5-sided cone) used for all contestants and held weapons, dynamic tracking camera with screen shake, contact drop shadows, articulated contestant models, powerup visuals, and particles.
@@ -38,24 +38,27 @@
 ---
 
 ## 2. Verification Results (as of 2026-11-29)
-- **Unit Tests (`src/tests.rs`)**: `cargo test` passed **6 / 6** tests:
+- **Unit Tests (`src/tests.rs`)**: `cargo test` passed **8 / 8** tests:
   - `all_arenas_have_valid_spawn_ground`
   - `bounce_pad_launches_player_upward`
   - `star_grab_wins_when_target_reached`
   - `melee_mallet_knocks_stars_out_of_target`
   - `hot_potato_transfers_bomb_on_contact`
   - `ai_simulation_runs_cleanly_for_hundreds_of_ticks`
-- **WASM Builds**: Both `wasm-pack build --target web --no-opt` (~226 KB) and the release `wasm-pack build --target web` with `wasm-opt` (~163 KB) succeeded cleanly after the low-poly refactor (only an informational wasm-pack version notice).
+  - `power_racket_sweep_knocks_stars_loose`
+  - `stage_intro_banner_names_the_arena`
+- **WASM Builds**: Both `wasm-pack build --target web --no-opt` (~226 KB) and the release `wasm-pack build --target web` with `wasm-opt` (~165 KB) succeeded cleanly after the low-poly, match-settings, and new-content changes (only an informational wasm-pack version notice).
 - **Browser Smoke Test**: Served via `python3 -m http.server` and checked in headless Chromium (`--enable-webgl --use-gl=angle --use-angle=swiftshader`). Menu renders the 4 `char-card` elements with no 2P controls; gameplay screenshots (unoptimized **and** optimized WASM) confirmed the faceted low-poly contestants and `YOU`/`BOT` HUD labels.
 - **Mode/Arena Matrix**: Automated headless pass over all **9 combinations** (3 modes × 3 arenas): each showed the correct mode pill, visible HUD, and 4 scoreboard pods, with zero console errors or exceptions.
-- **Match Settings**: Headless check with 60s / ★15 / Mean Bots confirmed the HUD clock (`60.0s`) and score (`★ 0 / 15`) reflect the chosen settings, with zero console errors. Manual play-testing with audio and a physical gamepad is still outstanding.
+- **Match Settings**: Headless check with 60s / ★15 / Mean Bots confirmed the HUD clock (`60.0s`) and score (`★ 0 / 15`) reflect the chosen settings, with zero console errors.
+- **New Content**: Headless load of the 8-weapon build produced zero console errors; arena-specific intro banners are verified deterministically by `stage_intro_banner_names_the_arena` (headless rAF throttling freezes match time, so browser timing checks are unreliable). Manual play-testing with audio and a physical gamepad is still outstanding.
 
 ---
 
 ## 3. Pending / Next Steps
-1. **Push**: Initial commit `bb4a07a` is in place locally (root `.gitignore` added, `pkg/` tracked, `target/` ignored). Push to `origin/main` when ready.
+1. **Git**: Root `.gitignore` added, `pkg/` tracked, `target/` ignored. `main` is pushed to `origin/main`; current tip includes the new-content commit.
 2. **Interactive Gameplay QA**: Manually play-test all 3 modes and 3 arenas in single-player (PvE) with keyboard and gamepad inputs in a desktop browser with audio enabled.
 3. **Future Enhancements (Optional — match settings now implemented)**:
-   - Additional *Whacked!*-style weapons/hazards and stage intros.
+   - More *Whacked!*-style weapons/hazards (Power Racket and stage intros now implemented; further hazards still open).
    - Online multiplayer via WebRTC/WebSockets.
    - ~~Match settings customization (time limit, star target, bot difficulty)~~ — implemented.

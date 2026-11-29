@@ -181,6 +181,7 @@ pub struct GameState {
     pub match_time: f32,
     pub time_remaining: f32,
     pub intro_timer: f32,
+    pub intro_banner_shown: bool,
     pub banner_text: String,
     pub banner_timer: f32,
     pub screen_shake: f32,
@@ -227,6 +228,7 @@ impl GameState {
             match_time: 0.0,
             time_remaining: time_limit,
             intro_timer: 1.8,
+            intro_banner_shown: false,
             banner_text: "GET READY TO CLACK!".to_string(),
             banner_timer: 1.8,
             screen_shake: 0.0,
@@ -271,6 +273,16 @@ impl GameState {
         match self.phase {
             MatchPhase::Intro => {
                 self.intro_timer -= dt;
+                if !self.intro_banner_shown && self.intro_timer <= 0.95 {
+                    self.intro_banner_shown = true;
+                    let intro_line = match self.config.arena {
+                        ArenaId::StudioChaos => "LIVE FROM STUDIO CHAOS!",
+                        ArenaId::LavaFoundry => "WELCOME TO THE FOUNDRY!",
+                        ArenaId::FrostbiteRink => "ICE-ICE, BABY!",
+                    };
+                    self.set_banner(intro_line, 1.0);
+                    self.sounds.push(SoundEvent::Whistle);
+                }
                 if self.intro_timer <= 0.0 {
                     self.phase = MatchPhase::Playing;
                     let start_msg = match self.config.mode {
@@ -707,6 +719,15 @@ impl GameState {
                 self.sounds.push(SoundEvent::ZapHit);
                 self.spawn_burst(origin + forward * 0.5, [0.3, 1.0, 0.6], 10, ParticleKind::Spark);
                 self.melee_sweep(attacker_idx, origin + forward * 0.5, 2.35, 22.0, 15.5, false, true);
+            }
+            Some((WeaponKind::PowerRacket, ammo)) => {
+                self.players[attacker_idx].attack_timer = 0.30;
+                self.players[attacker_idx].attack_cooldown = WeaponKind::PowerRacket.cooldown();
+                self.consume_ammo(attacker_idx, ammo);
+                self.sounds.push(SoundEvent::MalletHit);
+                let smash_pos = origin + forward * 0.55;
+                self.spawn_burst(smash_pos, [1.0, 0.62, 0.18], 12, ParticleKind::Ring);
+                self.melee_sweep(attacker_idx, smash_pos, 3.1, 26.0, 19.0, true, true);
             }
             Some((WeaponKind::ShockHorn, ammo)) => {
                 self.players[attacker_idx].attack_timer = 0.30;

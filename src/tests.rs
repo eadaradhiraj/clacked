@@ -154,3 +154,48 @@ fn ai_simulation_runs_cleanly_for_hundreds_of_ticks() {
         assert!(p.pos.x.is_finite() && p.pos.y.is_finite() && p.pos.z.is_finite());
     }
 }
+
+#[test]
+fn power_racket_sweep_knocks_stars_loose() {
+    let cfg = MatchConfig {
+        mode: GameMode::StarGrab,
+        arena: ArenaId::StudioChaos,
+        ..Default::default()
+    };
+    let mut game = GameState::new(cfg, 11);
+    game.phase = MatchPhase::Playing;
+    game.stars.clear();
+    game.players[0].pos = Vec3::new(0.0, 0.6, 0.0);
+    game.players[0].facing = 0.0; // facing +Z
+    game.players[0].invuln_timer = 0.0;
+    game.players[0].weapon = Some((WeaponKind::PowerRacket, 3));
+    game.players[1].pos = Vec3::new(0.0, 0.6, 1.6);
+    game.players[1].invuln_timer = 0.0;
+    game.players[1].stars = 5;
+
+    let mut input = PlayerInput::default();
+    input.attack = true;
+    game.tick(0.016, &input);
+
+    assert!(game.players[1].stars < 5, "Racket should scatter rival stars");
+    assert!(!game.stars.is_empty(), "Knocked-out stars should spawn into the arena");
+}
+
+#[test]
+fn stage_intro_banner_names_the_arena() {
+    let cfg = MatchConfig {
+        mode: GameMode::StarGrab,
+        arena: ArenaId::LavaFoundry,
+        ..Default::default()
+    };
+    let mut game = GameState::new(cfg, 5);
+    let input = PlayerInput::default();
+    for _ in 0..70 {
+        game.tick(1.0 / 60.0, &input);
+    }
+    assert!(
+        game.banner_text.contains("FOUNDRY"),
+        "expected arena intro banner, got {:?}",
+        game.banner_text
+    );
+}

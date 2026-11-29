@@ -724,6 +724,23 @@ impl Renderer {
                     * Mat4::from_scale(Vec3::new(0.42, 0.06, 0.44));
                 self.draw_mesh(&self.cube, paddle, col, 2, 0.0, 1.0, 0.45);
             }
+            WeaponKind::PowerRacket => {
+                let handle = arm_base
+                    * Mat4::from_translation(Vec3::new(0.0, -0.12, 0.38))
+                    * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
+                    * Mat4::from_scale(Vec3::new(0.07, 0.62, 0.07));
+                self.draw_mesh(&self.low_cylinder, handle, [0.82, 0.52, 0.24], 0, 0.0, 1.0, 0.0);
+                let face = arm_base
+                    * Mat4::from_translation(Vec3::new(0.0, -0.12, 0.78))
+                    * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
+                    * Mat4::from_scale(Vec3::splat(0.40));
+                self.draw_mesh(&self.disc, face, col, 0, 0.0, 0.85, 0.35);
+                let rim = arm_base
+                    * Mat4::from_translation(Vec3::new(0.0, -0.12, 0.80))
+                    * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
+                    * Mat4::from_scale(Vec3::splat(0.48));
+                self.draw_mesh(&self.ring, rim, [1.0, 0.92, 0.35], 0, 0.0, 0.9, 0.6);
+            }
         }
     }
 

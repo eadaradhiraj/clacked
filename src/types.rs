@@ -186,10 +186,11 @@ pub enum WeaponKind {
     HomingDuck,
     ShockHorn,
     Flyswatter,
+    PowerRacket,
 }
 
 impl WeaponKind {
-    pub const ALL: [WeaponKind; 7] = [
+    pub const ALL: [WeaponKind; 8] = [
         WeaponKind::Mallet,
         WeaponKind::BoxingGlove,
         WeaponKind::Stapler,
@@ -197,6 +198,7 @@ impl WeaponKind {
         WeaponKind::HomingDuck,
         WeaponKind::ShockHorn,
         WeaponKind::Flyswatter,
+        WeaponKind::PowerRacket,
     ];
 
     pub fn name(self) -> &'static str {
@@ -208,6 +210,7 @@ impl WeaponKind {
             Self::HomingDuck => "HOMING DUCK",
             Self::ShockHorn => "BLAST HORN",
             Self::Flyswatter => "ZAP SWATTER",
+            Self::PowerRacket => "POWER RACKET",
         }
     }
 
@@ -220,6 +223,7 @@ impl WeaponKind {
             Self::HomingDuck => 3,
             Self::ShockHorn => 4,
             Self::Flyswatter => 7,
+            Self::PowerRacket => 6,
         }
     }
 
@@ -232,6 +236,7 @@ impl WeaponKind {
             Self::HomingDuck => 0.55,
             Self::ShockHorn => 0.50,
             Self::Flyswatter => 0.25,
+            Self::PowerRacket => 0.32,
         }
     }
 
@@ -244,6 +249,7 @@ impl WeaponKind {
             Self::HomingDuck => [1.0, 0.88, 0.15],
             Self::ShockHorn => [0.72, 0.35, 1.0],
             Self::Flyswatter => [0.25, 0.95, 0.55],
+            Self::PowerRacket => [1.0, 0.58, 0.18],
         }
     }
 }
