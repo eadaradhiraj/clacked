@@ -1,7 +1,7 @@
 use glam::Vec3;
 
 use crate::arena::{Arena, SurfaceKind};
-use crate::game::{GameState, MatchConfig, STAR_WIN_TARGET};
+use crate::game::{GameState, MatchConfig, Projectile, ProjectileKind, STAR_WIN_TARGET};
 use crate::types::{ArenaId, CharacterId, GameMode, MatchPhase, PlayerInput, WeaponKind};
 
 #[test]
@@ -179,6 +179,61 @@ fn power_racket_sweep_knocks_stars_loose() {
 
     assert!(game.players[1].stars < 5, "Racket should scatter rival stars");
     assert!(!game.stars.is_empty(), "Knocked-out stars should spawn into the arena");
+}
+
+#[test]
+fn bowling_ball_impact_hits_and_scatters_stars() {
+    let cfg = MatchConfig {
+        mode: GameMode::StarGrab,
+        arena: ArenaId::StudioChaos,
+        ..Default::default()
+    };
+    let mut game = GameState::new(cfg, 19);
+    game.phase = MatchPhase::Playing;
+    game.stars.clear();
+    game.players[1].pos = Vec3::new(0.0, 0.6, 0.0);
+    game.players[1].invuln_timer = 0.0;
+    game.players[1].stars = 5;
+    game.projectiles.push(Projectile {
+        pos: game.players[1].pos + Vec3::new(0.0, 0.75, 0.0),
+        vel: Vec3::new(0.0, 0.0, 6.0),
+        owner: 0,
+        kind: ProjectileKind::BowlingBall,
+        radius: 0.62,
+        life: 1.0,
+        max_life: 1.0,
+        origin: Vec3::ZERO,
+    });
+
+    let input = PlayerInput::default();
+    game.tick(0.016, &input);
+    assert!(game.players[1].stars < 5, "Bowling ball should scatter stars");
+    assert!(!game.stars.is_empty(), "Knocked-out stars should spawn");
+}
+
+#[test]
+fn falling_stage_light_slams_player() {
+    let cfg = MatchConfig {
+        mode: GameMode::StarGrab,
+        arena: ArenaId::StudioChaos,
+        ..Default::default()
+    };
+    let mut game = GameState::new(cfg, 23);
+    game.phase = MatchPhase::Playing;
+    let light = game.arena.drop_lights[0].clone();
+    // Just before the lamp reaches the floor (k >= 0.85)
+    game.match_time = light.phase_offset + 4.2;
+    game.players[0].pos = Vec3::new(light.pos.x, 0.6, light.pos.y);
+    game.players[0].invuln_timer = 0.0;
+    game.stars.clear();
+    game.players[0].stars = 5;
+
+    let input = PlayerInput::default();
+    game.tick(0.016, &input);
+    assert!(
+        game.players[0].hp < 100.0 || game.players[0].stars < 5,
+        "Falling stage light should damage the contestant in its target zone"
+    );
 }
 
 #[test]

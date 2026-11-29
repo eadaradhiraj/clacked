@@ -129,6 +129,7 @@ pub enum ProjectileKind {
     CherryBomb,
     HomingDuck,
     BoxingGloveFist,
+    BowlingBall,
 }
 
 #[derive(Clone, Debug)]
@@ -187,6 +188,7 @@ pub struct GameState {
     pub screen_shake: f32,
     pub bomb_timer: f32,
     pub bomb_tick_accum: f32,
+    pub drop_light_last_hit: Vec<f32>,
     pub star_spawn_timer: f32,
     pub crate_spawn_timer: f32,
     pub winner: Option<usize>,
@@ -198,6 +200,7 @@ impl GameState {
     pub fn new(config: MatchConfig, seed: u64) -> Self {
         let time_limit = config.time_limit;
         let arena = Arena::new(config.arena);
+        let drop_light_count = arena.drop_lights.len();
         let mut players = Vec::with_capacity(MAX_PLAYERS);
         for i in 0..MAX_PLAYERS {
             let human_slot = if !config.attract && i == 0 { Some(0) } else { None };
@@ -234,6 +237,7 @@ impl GameState {
             screen_shake: 0.0,
             bomb_timer: 13.0,
             bomb_tick_accum: 0.0,
+            drop_light_last_hit: vec![0.0; drop_light_count],
             star_spawn_timer: 0.4,
             crate_spawn_timer: 1.2,
             winner: None,
@@ -729,6 +733,22 @@ impl GameState {
                 self.spawn_burst(smash_pos, [1.0, 0.62, 0.18], 12, ParticleKind::Ring);
                 self.melee_sweep(attacker_idx, smash_pos, 3.1, 26.0, 19.0, true, true);
             }
+            Some((WeaponKind::BowlingBall, ammo)) => {
+                self.players[attacker_idx].attack_timer = 0.32;
+                self.players[attacker_idx].attack_cooldown = WeaponKind::BowlingBall.cooldown();
+                self.consume_ammo(attacker_idx, ammo);
+                self.sounds.push(SoundEvent::MalletHit);
+                self.projectiles.push(Projectile {
+                    pos: origin + Vec3::new(0.0, 0.18, 0.0),
+                    vel: forward * 18.0 + Vec3::new(0.0, 2.2, 0.0),
+                    owner: attacker_idx,
+                    kind: ProjectileKind::BowlingBall,
+                    radius: 0.62,
+                    life: 3.0,
+                    max_life: 3.0,
+                    origin,
+                });
+            }
             Some((WeaponKind::ShockHorn, ammo)) => {
                 self.players[attacker_idx].attack_timer = 0.30;
                 self.players[attacker_idx].attack_cooldown = WeaponKind::ShockHorn.cooldown();
@@ -1052,6 +1072,44 @@ impl GameState {
                 }
             }
         }
+
+        // Falling stage lights: telegraph a circle, then slam down once
+        for (light_idx, dl) in self.arena.drop_lights.clone().iter().enumerate() {
+            let (_, falling, k) = dl.state(self.match_time);
+            if !falling || k < 0.85 {
+                continue;
+            }
+            if self.match_time - self.drop_light_last_hit[light_idx] < 2.0 {
+                continue;
+            }
+            let mut struck = false;
+            for i in 0..MAX_PLAYERS {
+                if !self.players[i].alive || self.players[i].invuln_timer > 0.0 {
+                    continue;
+                }
+                let rel = Vec2::new(
+                    self.players[i].pos.x - dl.pos.x,
+                    self.players[i].pos.z - dl.pos.y,
+                );
+                let d = rel.length();
+                if d < dl.radius + 0.3 && self.players[i].pos.y < 6.0 {
+                    let away = if d > 0.01 { rel / d } else { Vec2::new(1.0, 0.0) };
+                    self.apply_hit(i, None, away, 24.0, 18.0, true, true);
+                    struck = true;
+                }
+            }
+            if struck {
+                self.drop_light_last_hit[light_idx] = self.match_time;
+                self.sounds.push(SoundEvent::MalletHit);
+                self.screen_shake = self.screen_shake.max(0.34);
+                self.spawn_burst(
+                    Vec3::new(dl.pos.x, 0.4, dl.pos.y),
+                    [1.0, 0.85, 0.3],
+                    14,
+                    ParticleKind::Ring,
+                );
+            }
+        }
     }
 
     fn update_hot_potato(&mut self, dt: f32) {
@@ -1113,6 +1171,25 @@ impl GameState {
                         }
                     }
                 }
+                ProjectileKind::BowlingBall => {
+                    self.projectiles[i].vel.y -= 20.0 * dt;
+                    let vel = self.projectiles[i].vel;
+                    self.projectiles[i].pos += vel * dt;
+                    if let Some((gy, _)) = self.arena.ground_at(
+                        self.projectiles[i].pos.x,
+                        self.projectiles[i].pos.z,
+                        self.projectiles[i].pos.y,
+                    ) {
+                        if self.projectiles[i].pos.y <= gy + 0.6
+                            && self.projectiles[i].vel.y < 0.0
+                        {
+                            self.projectiles[i].pos.y = gy + 0.6;
+                            self.projectiles[i].vel.y *= -0.3;
+                            self.projectiles[i].vel.x *= 0.94;
+                            self.projectiles[i].vel.z *= 0.94;
+                        }
+                    }
+                }
                 ProjectileKind::HomingDuck => {
                     // Steer smoothly toward nearest rival
                     let p_pos = self.projectiles[i].pos;
@@ -1167,6 +1244,11 @@ impl GameState {
                         ProjectileKind::BoxingGloveFist => {
                             self.apply_hit(p_idx, Some(owner), dir, 22.0, 22.0, true, true);
                             self.sounds.push(SoundEvent::MalletHit);
+                        }
+                        ProjectileKind::BowlingBall => {
+                            self.apply_hit(p_idx, Some(owner), dir, 30.0, 26.0, true, true);
+                            self.sounds.push(SoundEvent::MalletHit);
+                            self.screen_shake = self.screen_shake.max(0.30);
                         }
                         ProjectileKind::CherryBomb | ProjectileKind::HomingDuck => {
                             self.explode_at(pos, 4.2, Some(owner), 36.0, 20.5);

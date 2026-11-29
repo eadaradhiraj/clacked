@@ -70,6 +70,29 @@ impl LavaGeyser {
 }
 
 #[derive(Clone, Debug)]
+pub struct DropLight {
+    pub pos: Vec2,
+    pub radius: f32,
+    pub period: f32,
+    pub phase_offset: f32,
+}
+
+impl DropLight {
+    /// Returns (is_telegraphing, is_falling, progress 0..1).
+    /// Warning circle, then a stage light slams down onto the marked spot.
+    pub fn state(&self, time: f32) -> (bool, bool, f32) {
+        let t = (time + self.phase_offset) % self.period;
+        if t >= 3.6 && t < 4.25 {
+            (false, true, (t - 3.6) / 0.65)
+        } else if t >= 2.5 && t < 3.6 {
+            (true, false, (t - 2.5) / 1.1)
+        } else {
+            (false, false, 0.0)
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct SweeperArm {
     pub pivot: Vec3,
     pub length: f32,
@@ -90,6 +113,7 @@ pub struct Arena {
     pub platforms: Vec<Platform>,
     pub bumpers: Vec<Bumper>,
     pub geysers: Vec<LavaGeyser>,
+    pub drop_lights: Vec<DropLight>,
     pub sweeper: Option<SweeperArm>,
     pub spawn_points: [Vec3; 4],
     pub item_points: Vec<Vec3>,
@@ -161,6 +185,10 @@ impl Arena {
             platforms,
             bumpers: vec![],
             geysers: vec![],
+            drop_lights: vec![
+                DropLight { pos: Vec2::new(-5.5, 0.0), radius: 2.0, period: 6.5, phase_offset: 0.0 },
+                DropLight { pos: Vec2::new(5.5, 0.0), radius: 2.0, period: 6.5, phase_offset: 3.25 },
+            ],
             sweeper: Some(SweeperArm {
                 pivot: Vec3::new(0.0, 1.05, 0.0),
                 length: 10.5,
@@ -295,6 +323,12 @@ impl Arena {
                     phase_offset: 3.0,
                 },
             ],
+            drop_lights: vec![DropLight {
+                pos: Vec2::new(3.6, 0.0),
+                radius: 1.9,
+                period: 7.0,
+                phase_offset: 1.5,
+            }],
             sweeper: None,
             spawn_points: [
                 Vec3::new(-4.5, 2.0, -4.5),
@@ -392,6 +426,10 @@ impl Arena {
                 },
             ],
             geysers: vec![],
+            drop_lights: vec![
+                DropLight { pos: Vec2::new(-4.0, 0.0), radius: 2.1, period: 7.0, phase_offset: 0.5 },
+                DropLight { pos: Vec2::new(4.0, 0.0), radius: 2.1, period: 7.0, phase_offset: 4.0 },
+            ],
             sweeper: Some(SweeperArm {
                 pivot: Vec3::new(0.0, 0.85, 0.0),
                 length: 9.2,

@@ -353,6 +353,38 @@ impl Renderer {
             }
         }
 
+        // 4b. Falling stage lights (pulsing warning circle + slamming lamp)
+        for dl in &state.arena.drop_lights {
+            let (telegraph, falling, k) = dl.state(state.match_time);
+            let ring_col = if falling {
+                [1.0, 0.90, 0.35]
+            } else if telegraph {
+                [1.0, 0.32, 0.75]
+            } else {
+                [0.38, 0.30, 0.48]
+            };
+            let rm = Mat4::from_translation(Vec3::new(dl.pos.x, 0.05, dl.pos.y))
+                * Mat4::from_scale(Vec3::new(dl.radius, 1.0, dl.radius));
+            self.draw_mesh(
+                &self.ring,
+                rm,
+                ring_col,
+                0,
+                if telegraph { k * 0.5 } else { 0.0 },
+                1.0,
+                0.75,
+            );
+            if falling {
+                let h = 9.0 * (1.0 - k).max(0.0) + 0.5;
+                let lamp = Mat4::from_translation(Vec3::new(dl.pos.x, h, dl.pos.y))
+                    * Mat4::from_scale(Vec3::new(0.95, 1.6, 0.95));
+                self.draw_mesh(&self.low_cylinder, lamp, [0.95, 0.92, 0.75], 0, 0.25, 1.0, 0.6);
+                let beam = Mat4::from_translation(Vec3::new(dl.pos.x, h * 0.5, dl.pos.y))
+                    * Mat4::from_scale(Vec3::new(dl.radius * 0.65, h, dl.radius * 0.65));
+                self.draw_mesh(&self.cone, beam, [1.0, 0.90, 0.45], 0, 0.0, 0.20, 0.85);
+            }
+        }
+
         // 5. Rotating Sweeper Arm
         if let Some(sw) = &state.arena.sweeper {
             let ang = sw.angle_at(state.match_time);
@@ -444,6 +476,26 @@ impl Renderer {
                         * Mat4::from_rotation_y(yaw)
                         * Mat4::from_scale(Vec3::new(0.24, 0.12, 0.28));
                     self.draw_mesh(&self.cube, bill, [1.0, 0.45, 0.05], 0, 0.0, 1.0, 0.2);
+                }
+                ProjectileKind::BowlingBall => {
+                    let spin = state.match_time * 8.0;
+                    let m = Mat4::from_translation(pr.pos)
+                        * Mat4::from_rotation_y(spin)
+                        * Mat4::from_scale(Vec3::splat(pr.radius * 1.6));
+                    self.draw_mesh(
+                        &self.low_sphere,
+                        m,
+                        WeaponKind::BowlingBall.color(),
+                        0,
+                        0.0,
+                        1.0,
+                        0.1,
+                    );
+                    let swirl = Mat4::from_translation(pr.pos)
+                        * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
+                        * Mat4::from_rotation_y(spin)
+                        * Mat4::from_scale(Vec3::splat(pr.radius * 1.05));
+                    self.draw_mesh(&self.ring, swirl, [0.2, 0.95, 1.0], 0, 0.0, 0.85, 0.9);
                 }
                 ProjectileKind::BoxingGloveFist => {
                     // Draw spring tether + giant red glove
@@ -740,6 +792,12 @@ impl Renderer {
                     * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
                     * Mat4::from_scale(Vec3::splat(0.48));
                 self.draw_mesh(&self.ring, rim, [1.0, 0.92, 0.35], 0, 0.0, 0.9, 0.6);
+            }
+            WeaponKind::BowlingBall => {
+                let ball = arm_base
+                    * Mat4::from_translation(Vec3::new(0.0, -0.06, 0.44))
+                    * Mat4::from_scale(Vec3::splat(0.58));
+                self.draw_mesh(&self.low_sphere, ball, col, 0, 0.0, 1.0, 0.1);
             }
         }
     }

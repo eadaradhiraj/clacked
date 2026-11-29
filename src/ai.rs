@@ -94,6 +94,26 @@ pub fn compute_bot_input(
         }
     }
 
+    // 2b. Dodge telegraphed / falling stage lights
+    for dl in &arena.drop_lights {
+        let (telegraph, falling, _) = dl.state(time);
+        if telegraph || falling {
+            let d = my_xz - dl.pos;
+            let dist = d.length();
+            if dist < dl.radius + 1.4 {
+                let away = if dist > 0.01 {
+                    d / dist
+                } else {
+                    Vec2::new(1.0, 0.0)
+                };
+                desired_dir += away * 2.6;
+                if falling && me.grounded {
+                    want_jump = true;
+                }
+            }
+        }
+    }
+
     // 3. Jump over approaching sweeper arm
     if let Some(sw) = &arena.sweeper {
         let ang = sw.angle_at(time);
