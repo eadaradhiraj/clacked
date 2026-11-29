@@ -13,6 +13,9 @@ const state = {
   p1Char: 0,
   mode: 0,
   arena: 0,
+  timeLimit: 90,
+  starTarget: 25,
+  difficulty: 1,
   inMenu: true,
   paused: false,
   muted: false,
@@ -59,6 +62,9 @@ function startMatch() {
   engine.start_match(
     state.mode,
     state.arena,
+    state.timeLimit,
+    state.starTarget,
+    state.difficulty,
     lineup[0],
     lineup[1],
     lineup[2],
@@ -194,6 +200,19 @@ function wireUI() {
       }
     };
   });
+
+  const wireSettings = (rowId, stateKey, dataKey) => {
+    document.querySelectorAll(`#${rowId} .seg-btn`).forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(`#${rowId} .seg-btn`).forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state[stateKey] = Number(btn.dataset[dataKey]);
+      };
+    });
+  };
+  wireSettings('time-row', 'timeLimit', 'time');
+  wireSettings('star-row', 'starTarget', 'star');
+  wireSettings('difficulty-row', 'difficulty', 'difficulty');
 
   document.getElementById('btn-play').onclick = startMatch;
   document.getElementById('btn-resume').onclick = togglePause;

@@ -21,9 +21,9 @@ mod wasm_app {
     use web_sys::{Gamepad, HtmlCanvasElement};
 
     use crate::audio::AudioEngine;
-    use crate::game::{GameState, MatchConfig, MAX_PLAYERS, STAR_WIN_TARGET};
+    use crate::game::{GameState, MatchConfig, MAX_PLAYERS};
     use crate::renderer::Renderer;
-    use crate::types::{ArenaId, CharacterId, GameMode, MatchPhase, PlayerInput};
+    use crate::types::{ArenaId, BotDifficulty, CharacterId, GameMode, MatchPhase, PlayerInput};
 
     #[wasm_bindgen]
     pub struct ClackedEngine {
@@ -55,7 +55,7 @@ mod wasm_app {
                 mode: GameMode::StarGrab,
                 arena: ArenaId::StudioChaos,
                 attract: true,
-                characters: CharacterId::ALL,
+                ..Default::default()
             };
             let state = GameState::new(cfg, seed);
 
@@ -85,6 +85,9 @@ mod wasm_app {
             &mut self,
             mode: u8,
             arena: u8,
+            time_limit: f32,
+            star_target: u8,
+            bot_difficulty: u8,
             c0: u8,
             c1: u8,
             c2: u8,
@@ -102,6 +105,9 @@ mod wasm_app {
                     CharacterId::from_u8(c2),
                     CharacterId::from_u8(c3),
                 ],
+                time_limit: time_limit.max(10.0).min(600.0),
+                star_target: star_target.max(1) as u32,
+                bot_difficulty: BotDifficulty::from_u8(bot_difficulty),
             };
             self.state = GameState::new(cfg, seed);
             self.paused = false;
@@ -114,7 +120,7 @@ mod wasm_app {
                 mode: GameMode::StarGrab,
                 arena: ArenaId::from_u8(arena),
                 attract: true,
-                characters: CharacterId::ALL,
+                ..Default::default()
             };
             self.state = GameState::new(cfg, seed);
             self.paused = false;
@@ -231,7 +237,7 @@ mod wasm_app {
                 self.state.time_remaining,
                 self.state.bomb_timer,
                 self.state.sudden_death,
-                STAR_WIN_TARGET,
+                self.state.config.star_target,
                 self.state.banner_text,
                 self.state.banner_timer > 0.0,
                 match self.state.winner {

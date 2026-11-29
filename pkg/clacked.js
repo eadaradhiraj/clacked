@@ -59,13 +59,16 @@ export class ClackedEngine {
     /**
      * @param {number} mode
      * @param {number} arena
+     * @param {number} time_limit
+     * @param {number} star_target
+     * @param {number} bot_difficulty
      * @param {number} c0
      * @param {number} c1
      * @param {number} c2
      * @param {number} c3
      */
-    start_match(mode, arena, c0, c1, c2, c3) {
-        wasm.clackedengine_start_match(this.__wbg_ptr, mode, arena, c0, c1, c2, c3);
+    start_match(mode, arena, time_limit, star_target, bot_difficulty, c0, c1, c2, c3) {
+        wasm.clackedengine_start_match(this.__wbg_ptr, mode, arena, time_limit, star_target, bot_difficulty, c0, c1, c2, c3);
     }
     /**
      * @param {number} dt_sec

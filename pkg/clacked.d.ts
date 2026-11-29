@@ -10,7 +10,7 @@ export class ClackedEngine {
     set_muted(muted: boolean): void;
     set_paused(paused: boolean): void;
     start_attract(arena: number): void;
-    start_match(mode: number, arena: number, c0: number, c1: number, c2: number, c3: number): void;
+    start_match(mode: number, arena: number, time_limit: number, star_target: number, bot_difficulty: number, c0: number, c1: number, c2: number, c3: number): void;
     step_and_render(dt_sec: number, width: number, height: number): string;
     unlock_audio(): void;
 }
@@ -26,7 +26,7 @@ export interface InitOutput {
     readonly clackedengine_set_muted: (a: number, b: number) => void;
     readonly clackedengine_set_paused: (a: number, b: number) => void;
     readonly clackedengine_start_attract: (a: number, b: number) => void;
-    readonly clackedengine_start_match: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly clackedengine_start_match: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
     readonly clackedengine_step_and_render: (a: number, b: number, c: number, d: number) => [number, number];
     readonly clackedengine_unlock_audio: (a: number) => void;
     readonly __wbindgen_exn_store: (a: number) => void;

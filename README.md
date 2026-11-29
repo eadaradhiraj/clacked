@@ -18,6 +18,7 @@ A 3D prime-time arena party brawler inspired by the classic Xbox game **Whacked!
   - **Frostbite Rink**: Slippery ice physics, four pinball bumpers, and a rotating sweeper bar.
 - **7 Weapons + 3 Powerups**: Mega Mallet, Spring Glove, Rapid Stapler, Cherry Bomb, Homing Duck, Blast Horn, Zap Swatter + Turbo Juice, Star Shield, and Star Magnet.
 - **1 Player vs 3 AI Bots** (PvE) with **Gamepad API** support. 2-player local mode is disabled for now.
+- **Match Settings**: round length (60/90/120s), Star Grab target (15/25/40 stars), and bot difficulty (Chill/Normal/Mean).
 
 ## Build & Run
 

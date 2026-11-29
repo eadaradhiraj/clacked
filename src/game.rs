@@ -4,8 +4,8 @@ use crate::ai::{compute_bot_input, AiItemView, AiTargetView};
 use crate::arena::{Arena, SurfaceKind};
 use crate::rng::Rng;
 use crate::types::{
-    ArenaId, CharacterId, GameMode, MatchPhase, Particle, ParticleKind, PickupKind, PlayerInput,
-    PowerupKind, SoundEvent, WeaponKind,
+    ArenaId, BotDifficulty, CharacterId, GameMode, MatchPhase, Particle, ParticleKind, PickupKind,
+    PlayerInput, PowerupKind, SoundEvent, WeaponKind,
 };
 
 pub const MAX_PLAYERS: usize = 4;
@@ -149,6 +149,9 @@ pub struct MatchConfig {
     pub arena: ArenaId,
     pub attract: bool, // title-screen battle with four bots; otherwise P1 human + 3 bots
     pub characters: [CharacterId; MAX_PLAYERS],
+    pub time_limit: f32,
+    pub star_target: u32,
+    pub bot_difficulty: BotDifficulty,
 }
 
 impl Default for MatchConfig {
@@ -158,6 +161,9 @@ impl Default for MatchConfig {
             arena: ArenaId::StudioChaos,
             attract: false,
             characters: CharacterId::ALL,
+            time_limit: MATCH_DURATION,
+            star_target: STAR_WIN_TARGET,
+            bot_difficulty: BotDifficulty::Normal,
         }
     }
 }
@@ -189,6 +195,7 @@ pub struct GameState {
 
 impl GameState {
     pub fn new(config: MatchConfig, seed: u64) -> Self {
+        let time_limit = config.time_limit;
         let arena = Arena::new(config.arena);
         let mut players = Vec::with_capacity(MAX_PLAYERS);
         for i in 0..MAX_PLAYERS {
@@ -218,7 +225,7 @@ impl GameState {
             sounds: Vec::new(),
             phase: MatchPhase::Intro,
             match_time: 0.0,
-            time_remaining: MATCH_DURATION,
+            time_remaining: time_limit,
             intro_timer: 1.8,
             banner_text: "GET READY TO CLACK!".to_string(),
             banner_timer: 1.8,
@@ -347,6 +354,7 @@ impl GameState {
                     &self.arena,
                     self.config.mode,
                     self.match_time,
+                    self.config.bot_difficulty,
                 );
             }
         }
@@ -375,7 +383,11 @@ impl GameState {
 
         // Check Star Grab instant victory
         if self.config.mode == GameMode::StarGrab {
-            if let Some(p) = self.players.iter().find(|p| p.stars >= STAR_WIN_TARGET) {
+            if let Some(p) = self
+                .players
+                .iter()
+                .find(|p| p.stars >= self.config.star_target)
+            {
                 self.finish_match(p.index);
                 return;
             }

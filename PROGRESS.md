@@ -33,7 +33,7 @@
 - **`src/lib.rs`**: `ClackedEngine` `#[wasm_bindgen]` API (`new`, `start_match`, `start_attract`, `set_key`, `clear_keys`, `set_paused`, `set_muted`, `unlock_audio`, `step_and_render`) with single-player keyboard bindings, Web Gamepad API polling (first pad drives P1), and JSON HUD snapshots. The engine now models only one human + three bots (attract mode uses four bots).
 
 ### TV Game-Show Frontend
-- **`index.html`, `styles.css`, `main.js`**: Full-viewport WebGL2 canvas with an animated attract-mode background battle, character/mode/arena selection menu (**1 human vs 3 bots only — 2P UI removed for now**), live 4-pod scoreboard HUD, match clock, Hot Potato bomb timer, announcer banner, pause modal, and victory podium.
+- **`index.html`, `styles.css`, `main.js`**: Full-viewport WebGL2 canvas with an animated attract-mode background battle, character/mode/arena selection menu (**1 human vs 3 bots only — 2P UI removed for now**) with match settings (round length, star target, bot difficulty), live 4-pod scoreboard HUD, match clock, Hot Potato bomb timer, announcer banner, pause modal, and victory podium.
 
 ---
 
@@ -47,14 +47,15 @@
   - `ai_simulation_runs_cleanly_for_hundreds_of_ticks`
 - **WASM Builds**: Both `wasm-pack build --target web --no-opt` (~226 KB) and the release `wasm-pack build --target web` with `wasm-opt` (~163 KB) succeeded cleanly after the low-poly refactor (only an informational wasm-pack version notice).
 - **Browser Smoke Test**: Served via `python3 -m http.server` and checked in headless Chromium (`--enable-webgl --use-gl=angle --use-angle=swiftshader`). Menu renders the 4 `char-card` elements with no 2P controls; gameplay screenshots (unoptimized **and** optimized WASM) confirmed the faceted low-poly contestants and `YOU`/`BOT` HUD labels.
-- **Mode/Arena Matrix**: Automated headless pass over all **9 combinations** (3 modes × 3 arenas): each showed the correct mode pill, visible HUD, and 4 scoreboard pods, with zero console errors or exceptions. Manual play-testing with audio and a physical gamepad is still outstanding.
+- **Mode/Arena Matrix**: Automated headless pass over all **9 combinations** (3 modes × 3 arenas): each showed the correct mode pill, visible HUD, and 4 scoreboard pods, with zero console errors or exceptions.
+- **Match Settings**: Headless check with 60s / ★15 / Mean Bots confirmed the HUD clock (`60.0s`) and score (`★ 0 / 15`) reflect the chosen settings, with zero console errors. Manual play-testing with audio and a physical gamepad is still outstanding.
 
 ---
 
 ## 3. Pending / Next Steps
 1. **Push**: Initial commit `bb4a07a` is in place locally (root `.gitignore` added, `pkg/` tracked, `target/` ignored). Push to `origin/main` when ready.
 2. **Interactive Gameplay QA**: Manually play-test all 3 modes and 3 arenas in single-player (PvE) with keyboard and gamepad inputs in a desktop browser with audio enabled.
-3. **Future Enhancements (Optional)**:
+3. **Future Enhancements (Optional — match settings now implemented)**:
    - Additional *Whacked!*-style weapons/hazards and stage intros.
    - Online multiplayer via WebRTC/WebSockets.
-   - Match settings customization (time limit, star target, bot difficulty).
+   - ~~Match settings customization (time limit, star target, bot difficulty)~~ — implemented.

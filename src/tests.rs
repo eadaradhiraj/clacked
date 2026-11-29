@@ -30,6 +30,7 @@ fn bounce_pad_launches_player_upward() {
         arena: ArenaId::StudioChaos,
         attract: false,
         characters: CharacterId::ALL,
+        ..Default::default()
     };
     let mut game = GameState::new(cfg, 42);
     game.phase = MatchPhase::Playing;
@@ -60,6 +61,7 @@ fn star_grab_wins_when_target_reached() {
         arena: ArenaId::StudioChaos,
         attract: false,
         characters: CharacterId::ALL,
+        ..Default::default()
     };
     let mut game = GameState::new(cfg, 99);
     game.phase = MatchPhase::Playing;
@@ -77,6 +79,7 @@ fn melee_mallet_knocks_stars_out_of_target() {
         arena: ArenaId::StudioChaos,
         attract: false,
         characters: CharacterId::ALL,
+        ..Default::default()
     };
     let mut game = GameState::new(cfg, 7);
     game.phase = MatchPhase::Playing;
@@ -112,6 +115,7 @@ fn hot_potato_transfers_bomb_on_contact() {
         arena: ArenaId::FrostbiteRink,
         attract: false,
         characters: CharacterId::ALL,
+        ..Default::default()
     };
     let mut game = GameState::new(cfg, 123);
     game.phase = MatchPhase::Playing;
@@ -138,6 +142,7 @@ fn ai_simulation_runs_cleanly_for_hundreds_of_ticks() {
         arena: ArenaId::LavaFoundry,
         attract: true,
         characters: CharacterId::ALL,
+        ..Default::default()
     };
     let mut game = GameState::new(cfg, 2026);
     let input = PlayerInput::default();

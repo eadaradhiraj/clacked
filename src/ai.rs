@@ -1,7 +1,7 @@
 use glam::Vec2;
 
 use crate::arena::Arena;
-use crate::types::{GameMode, PlayerInput, WeaponKind};
+use crate::types::{BotDifficulty, GameMode, PlayerInput, WeaponKind};
 
 pub struct AiTargetView {
     pub index: usize,
@@ -34,7 +34,15 @@ pub fn compute_bot_input(
     arena: &Arena,
     mode: GameMode,
     time: f32,
+    difficulty: BotDifficulty,
 ) -> PlayerInput {
+    let skill = difficulty.skill();
+    let engage_scale = difficulty.engage_range();
+    let wobble_strength = match difficulty {
+        BotDifficulty::Chill => 0.32,
+        BotDifficulty::Normal => 0.15,
+        BotDifficulty::Mean => 0.07,
+    };
     let me = &players[self_idx];
     if !me.alive {
         return PlayerInput::default();
@@ -130,12 +138,12 @@ pub fn compute_bot_input(
             if let Some(target) = nearest_enemy {
                 let to_target = Vec2::new(target.pos_x - me.pos_x, target.pos_z - me.pos_z);
                 if to_target.length_squared() > 0.01 {
-                    desired_dir += to_target.normalize() * 1.8;
+                    desired_dir += to_target.normalize() * (1.8 * skill);
                 }
-                if nearest_enemy_dist < 4.5 && me.dash_cooldown <= 0.0 {
+                if nearest_enemy_dist < 4.5 * engage_scale && me.dash_cooldown <= 0.0 {
                     want_dash = true;
                 }
-                if nearest_enemy_dist < 2.6 && me.attack_cooldown <= 0.0 {
+                if nearest_enemy_dist < 2.6 * engage_scale && me.attack_cooldown <= 0.0 {
                     want_attack = true;
                 }
             }
@@ -143,9 +151,9 @@ pub fn compute_bot_input(
             // Flee from bomb carrier while staying on platform
             let away = Vec2::new(me.pos_x - carrier.pos_x, me.pos_z - carrier.pos_z);
             let dist = away.length();
-            if dist < 9.0 && dist > 0.01 {
-                desired_dir += (away / dist) * 1.9;
-                if dist < 3.5 && me.dash_cooldown <= 0.0 {
+            if dist < 9.0 * engage_scale && dist > 0.01 {
+                desired_dir += (away / dist) * (1.9 * skill);
+                if dist < 3.5 * engage_scale && me.dash_cooldown <= 0.0 {
                     want_dash = true;
                 }
             }
@@ -179,11 +187,11 @@ pub fn compute_bot_input(
         }
 
         if best_item_score > 0.5 && (mode == GameMode::StarGrab || me.weapon.is_none()) {
-            desired_dir += best_item_dir * 1.4;
+            desired_dir += best_item_dir * (1.4 * skill);
         } else if let Some(target) = nearest_enemy {
             let to_target = Vec2::new(target.pos_x - me.pos_x, target.pos_z - me.pos_z);
             if to_target.length_squared() > 0.01 {
-                desired_dir += to_target.normalize() * 1.25;
+                desired_dir += to_target.normalize() * (1.25 * skill);
             }
         }
 
@@ -198,7 +206,7 @@ pub fn compute_bot_input(
                         | WeaponKind::BoxingGlove
                 )
             );
-            let engage_dist = if ranged { 9.5 } else { 2.7 };
+            let engage_dist = (if ranged { 9.5 } else { 2.7 }) * engage_scale;
             if nearest_enemy_dist < engage_dist && me.attack_cooldown <= 0.0 {
                 // Aim slightly toward enemy by steering briefly
                 let to_target = Vec2::new(target.pos_x - me.pos_x, target.pos_z - me.pos_z);
@@ -207,7 +215,10 @@ pub fn compute_bot_input(
                 }
                 want_attack = true;
             }
-            if !ranged && nearest_enemy_dist > 3.2 && nearest_enemy_dist < 6.0 && me.dash_cooldown <= 0.0
+            if !ranged
+                && nearest_enemy_dist > 3.2 * engage_scale
+                && nearest_enemy_dist < 6.0 * engage_scale
+                && me.dash_cooldown <= 0.0
             {
                 want_dash = true;
             }
@@ -222,7 +233,7 @@ pub fn compute_bot_input(
     if desired_dir.length_squared() < 0.05 {
         desired_dir = wobble;
     } else {
-        desired_dir += wobble * 0.15;
+        desired_dir += wobble * wobble_strength;
     }
 
     let final_dir = if desired_dir.length_squared() > 1.0 {

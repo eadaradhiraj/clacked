@@ -8,7 +8,7 @@ export const clackedengine_set_key: (a: number, b: number, c: number, d: number)
 export const clackedengine_set_muted: (a: number, b: number) => void;
 export const clackedengine_set_paused: (a: number, b: number) => void;
 export const clackedengine_start_attract: (a: number, b: number) => void;
-export const clackedengine_start_match: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+export const clackedengine_start_match: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
 export const clackedengine_step_and_render: (a: number, b: number, c: number, d: number) => [number, number];
 export const clackedengine_unlock_audio: (a: number) => void;
 export const __wbindgen_exn_store: (a: number) => void;

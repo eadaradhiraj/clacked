@@ -97,6 +97,42 @@ pub enum GameMode {
     HotPotato = 2,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum BotDifficulty {
+    Chill = 0,
+    Normal = 1,
+    Mean = 2,
+}
+
+impl BotDifficulty {
+    pub fn from_u8(v: u8) -> Self {
+        match v {
+            0 => Self::Chill,
+            2 => Self::Mean,
+            _ => Self::Normal,
+        }
+    }
+
+    /// Steering strength: Chill bots drift, Mean bots track targets tightly.
+    pub fn skill(self) -> f32 {
+        match self {
+            Self::Chill => 0.62,
+            Self::Normal => 1.0,
+            Self::Mean => 1.35,
+        }
+    }
+
+    /// How close a bot must be before it commits to an attack.
+    pub fn engage_range(self) -> f32 {
+        match self {
+            Self::Chill => 0.78,
+            Self::Normal => 1.0,
+            Self::Mean => 1.22,
+        }
+    }
+}
+
 impl GameMode {
     pub fn from_u8(v: u8) -> Self {
         match v % 3 {
